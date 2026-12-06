@@ -33,13 +33,121 @@ Node* findById(const string& id);
 // ==========================================
 // QUEUE FR06 - FR08
 // ==========================================
-bool isQueueFull();
-bool isQueueEmpty();
-bool enqueueId(const string& id);
-bool dequeueId(string& id);
-void enqueuePackage();
-void processNext();
-void displayQueue();
+string queueArray[MAX];
+int frontIndex = -1;
+int rearIndex = -1;
+
+bool isQueueFull(){
+    return frontIndex == -1;
+};
+
+bool isQueueEmpty(){
+    return (rearIndex + 1) % MAX == frontIndex;
+};
+
+bool enqueueId(const string& id){
+    if(isQueueFull()){
+        return false;
+    }
+
+    if(isQueueEmpty){
+        frontIndex = 0;
+        rearIndex = 0;
+    } else {
+        rearIndex = (rearIndex + 1) % MAX;
+    }
+
+    queueArray[rearIndex] = id;
+    return true;
+};
+
+bool dequeueId(string& id){
+    if(isQueueEmpty()){
+        return false;
+    }
+
+    id = queueArray[frontIndex];
+
+    if(frontIndex == rearIndex){
+        frontIndex = -1;
+        rearIndex = -1;
+    } else {
+        frontIndex = (frontIndex + 1) % MAX;
+    }
+
+    return true;
+};
+
+void enqueuePackage(){
+    if(isQueueFull()){
+        cout << "[Gagal] Antrean pengiriman barang sudah penuh (maksimal " << MAX << " paket)\n";
+        return;
+    }
+
+    string id;
+    cout << "Masukkan ID Package yang akan di antrikan: ";
+    cin >> id;
+    
+    Node* target = findById(id);
+    if(target == nullptr){
+        cout << "[Gagal] Paket dengan ID '" << id << "' tidak ditemukan\n";
+        return;
+    }
+
+    if(target->data.status != "PENDING"){
+        cout << "[Gagal] Paket tidak bisa dimasukkan ke antrian karena berstatus '" << target->data.status << "' (status harus PENDING)\n";
+        return;
+    }
+
+    if(enqueueId(id)){
+        target->data.status = "QUEUED";
+        cout << "[Berhasil] Paket '" << id << "' berhasil masuk ke antrian\n";
+        return;
+    }
+};
+void processNext(){
+    if(isQueueEmpty()){
+        cout << "[Info] Tidak ada paket dalam antrian untuk diproses\n";
+    }
+
+    if(isStackFull()){
+        cout << "[Gagal] Riwayat pengirimsn penuh! Proses dibatalkan\n";
+    }
+
+    string id;
+    if(dequeueId(id)){
+        Node* target = findById(id);
+
+        if(target != nullptr){
+            target->data.status = "COMPLETED";
+        }
+
+        pushId(id);
+        cout << "[Berhasil] Paket '" << id << "' telah diproses dan selesai dikirim\n";
+    }
+};
+void displayQueue(){
+    if(isQueueEmpty()){
+        cout << "[Info] Antrian pengiriman saat ini kosong\n";
+        return;
+    }
+
+    cout << "\n=== DAFTER ANTRIAN PENGIRIMAN ===\n";
+    int i = frontIndex;
+    int urutan = 1;
+
+    while(true){
+        Node* pkg = findById(queueArray[i]);
+        if(pkg != nullptr){
+            cout << urutan++ << ". [" << pkg->data.id << "] " << pkg->data.sender << "  -> " << pkg->data.recipient << " | Tujuan: " << pkg->data.destination << " | Berat: " << pkg->data.weight << " kg\n";
+        }
+
+        // Kalau sudah di elemen terakhir, keluar loop
+        if (i == rearIndex) break;
+        i = (i + 1) % MAX;
+    }
+    cout << "=================================================\n";
+};
 
 // ==========================================
 // STACK FR09 - FR10
@@ -61,5 +169,5 @@ double totalCostRec(Node* n);
 
 
 int main(){
-    
+
 }
