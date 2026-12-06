@@ -33,18 +33,22 @@ Node* findById(const string& id);
 // ==========================================
 // QUEUE FR06 - FR08
 // ==========================================
-string queueArray[MAX];
+string queueArray[MAX]; // Set Array untuk queue
+
 int frontIndex = -1;
 int rearIndex = -1;
 
+// Cek apakah queue full
 bool isQueueFull(){
     return frontIndex == -1;
 };
 
+// Cek apakah queue kosong
 bool isQueueEmpty(){
     return (rearIndex + 1) % MAX == frontIndex;
 };
 
+// Memasukkan packageId ke queue, lalu mengembalikan nilai boolean
 bool enqueueId(const string& id){
     if(isQueueFull()){
         return false;
@@ -61,6 +65,7 @@ bool enqueueId(const string& id){
     return true;
 };
 
+// Mengeluarkan packageId dari queue, lalu mengembalikan nilai boolean
 bool dequeueId(string& id){
     if(isQueueEmpty()){
         return false;
@@ -78,6 +83,7 @@ bool dequeueId(string& id){
     return true;
 };
 
+// Memasukkan nilai ID ke queue
 void enqueuePackage(){
     if(isQueueFull()){
         cout << "[Gagal] Antrean pengiriman barang sudah penuh (maksimal " << MAX << " paket)\n";
@@ -105,6 +111,8 @@ void enqueuePackage(){
         return;
     }
 };
+
+// Memproses paket (Fisrt-In-Fisrt-On)
 void processNext(){
     if(isQueueEmpty()){
         cout << "[Info] Tidak ada paket dalam antrian untuk diproses\n";
@@ -126,6 +134,8 @@ void processNext(){
         cout << "[Berhasil] Paket '" << id << "' telah diproses dan selesai dikirim\n";
     }
 };
+
+// Diplay urutan queue (Last In, First Out)
 void displayQueue(){
     if(isQueueEmpty()){
         cout << "[Info] Antrian pengiriman saat ini kosong\n";
