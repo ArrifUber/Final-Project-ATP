@@ -1,33 +1,33 @@
 #include <iostream>
 #include <string>
+
 using namespace std;
 
 const int MAX = 100;
 
-
-// ==========================================
-// LINKEDLIST FR01 - FR05
-// ==========================================
-
 // Struktur data utama buat satu paket pengiriman
 struct Package {
-    string id;          // ID unik paket (gaboleh berubah)
+    string id;          // ID unik paket (tidak boleh berubah)
     string sender;      // Nama pengirim
     string recipient;   // Nama penerima
-    string destination; // Tujuan pengirim
-    string status;      // Status: "PENDING", "QUEUED", atau "COMPLETED"
+    string destination; // Tujuan pengiriman
     double weight;      // Berat paket dalam kg (harus > 0)
     double cost;        // Biaya pengiriman (harus > 0)
+    string status;      // Status: "PENDING", "QUEUED", atau "COMPLETED"
 };
 
-// Node di singly linked list yang nyimpen data paket dan pointer ke node berikutnya
+// Node di singly linked list yang menyimpan data paket dan pointer ke node berikutnya
 struct Node {
     Package data;
     Node* next;
 };
 
-// Pointer head sumber data utama seluruh paket
+// Pointer head: sumber data utama seluruh paket
 Node* head = nullptr;
+
+// ==========================================
+// LINKED LIST & VALIDASI FR01 - FR05 (Nopal)
+// ==========================================
 
 // Membersihkan sisa karakter pada buffer input sampai karakter newline
 void clearInputBuffer() {
@@ -36,7 +36,7 @@ void clearInputBuffer() {
     }
 }
 
-// Membaa baris teks non-kosong agar tidak terlewat atau berisi spasi kosong aja
+// Membaca baris teks non-kosong (tidak boleh kosong atau hanya berisi spasi)
 string readNonEmptyLine (const string& prompt) {
     string value;
     while (true) {
@@ -72,6 +72,11 @@ double readPositiveDouble (const string& prompt) {
     while (true) {
         cout << prompt;
         cin >> value;
+
+        // Jika input sudah habis (EOF), hentikan agar tidak loop tanpa akhir
+        if (cin.eof()) {
+            return -1.0;
+        }
         
         // Jika input bukan angka / <= 0, reset cin terus buang sisa karakter
         if (cin.fail() || value <= 0.0) {
@@ -88,24 +93,25 @@ double readPositiveDouble (const string& prompt) {
 }
 
 // Mencari node paket berdasarkan ID, mengembalikan nullptr jika tidak ada atau list kosong
+// Kompleksitas search: Time O(n) (worst case menelusuri seluruh node), Auxiliary Space O(1)
 Node* findById (const string& id) {
     Node* curr = head; // Dari node pertama
 
     while (curr != nullptr) {
         if (curr->data.id == id) {
-            return curr; //gasken hayuk, kembalikan alaat node
+            return curr; // Ketemu, kembalikan alamat node
         }
-        curr = curr->next; // Lanjutt node berikutnya
+        curr = curr->next; // Lanjut ke node berikutnya
     }
 
     return nullptr;
 }
 
-// Menambahkan paket baru dengan validasi ID unik, angka wajib 'Ain, dan status awal "PENDING"
+// FR01: Menambahkan paket baru dengan validasi ID unik, angka wajib positif, dan status awal "PENDING"
 void addPackage() {
     Package pkg;
 
-    // Pastiin package ID belum pernah dipake
+    // Pastikan Package ID belum pernah dipakai (BR01)
     while (true) {
         pkg.id = readNonEmptyLine ("Masukkan Package ID: ");
         if (pkg.id.empty()) {
@@ -113,20 +119,25 @@ void addPackage() {
         }
 
         if (findById(pkg.id) != nullptr) {
-            cout << "Nowey: Package ID '" << pkg.id << "' sudah digunakan.\n";
+            cout << "[Gagal] Package ID '" << pkg.id << "' sudah digunakan.\n";
         } else {
             break;
         }
     }
 
     pkg.sender = readNonEmptyLine ("Masukkan Nama Pengirim: ");
-    pkg.recipient = readNonEmptyLine ("Masukkan Nama penerima: ");
+    pkg.recipient = readNonEmptyLine ("Masukkan Nama Penerima: ");
     pkg.destination = readNonEmptyLine ("Masukkan Tujuan Pengiriman: ");
     pkg.weight = readPositiveDouble ("Masukkan Berat Paket (kg, > 0): ");
-    pkg.cost = readPositiveDouble ("Masukkan Biaya Pengirim (> 0): ");
-    pkg.status = "PENDING"; // Status awal wajib "PENDING"
+    pkg.cost = readPositiveDouble ("Masukkan Biaya Pengiriman (> 0): ");
+    pkg.status = "PENDING"; // Status awal wajib "PENDING" (BR02)
 
-    // Alokasika node baru di heap dan isi datanya
+    // Batalkan jika input berakhir di tengah pengisian
+    if (cin.eof()) {
+        return;
+    }
+
+    // Alokasikan node baru di heap dan isi datanya
     Node* newNode = new Node;
     newNode->data = pkg;
     newNode->next = nullptr;
@@ -142,18 +153,16 @@ void addPackage() {
         curr->next = newNode;
     }
 
-    cout << "Paket '" << pkg.id << "' berhasil ditambahkan dengan status PENDING.\n";
+    cout << "[Berhasil] Paket '" << pkg.id << "' ditambahkan dengan status PENDING.\n";
 }
 
-// Menampilkan seluruh paket beserta detail dan statusnya
+// FR02: Menampilkan seluruh paket beserta detail dan statusnya
 void displayAll() {
     if (head == nullptr) {
-        cout << "Belum ada data paket yang tersimpan.\n";
+        cout << "[Info] Belum ada data paket yang tersimpan.\n";
         return;
     }
 
-    cout.precision(2);
-    cout << fixed;
     cout << "\n=== DAFTAR SELURUH PAKET ===\n";
     Node* curr = head;
     int nomor = 1;
@@ -173,10 +182,10 @@ void displayAll() {
     }
 }
 
-// Mengubah data paket HANYA jika statusnya masih "PENDING"
+// FR03: Mengubah data paket HANYA jika statusnya masih "PENDING" (BR03)
 void editPackage() {
     if (head == nullptr) {
-        cout << "Data paket kosong. Tidak ad paket yang bisa diubah\n";
+        cout << "[Info] Data paket kosong. Tidak ada paket yang bisa diubah.\n";
         return;
     }
 
@@ -184,30 +193,37 @@ void editPackage() {
     Node* target = findById (targetId);
 
     if (target == nullptr) {
-        cout << "Paket dengan ID '" << targetId << "' tidak ditemukan\n";
+        cout << "[Gagal] Paket dengan ID '" << targetId << "' tidak ditemukan.\n";
         return;
     }
 
     // Tolak pengeditan jika paket sudah masuk QUEUED atau COMPLETED
     if (target->data.status != "PENDING") {
-        cout << "Nowey: Paket berstatus '" << target->data.status << "' tidak dapat diubah cihuyy\n";
+        cout << "[Gagal] Paket berstatus '" << target->data.status << "' tidak dapat diubah.\n";
         return;
     }
 
     // ID tidak diubah, field lain diperbarui dengan validasi yang sama
-    target->data.sender = readNonEmptyLine("Masukkan Nama Pengirim baru: ");
-    target->data.recipient = readNonEmptyLine("Masukkan Nama Penerima baru: ");
-    target->data.destination = readNonEmptyLine("Masukkan Tujuan Pengiriman baru: ");
-    target->data.weight = readPositiveDouble("Masukkan Berat Paket baru (kg, > 0): ");
-    target->data.cost = readPositiveDouble("Masukkan Biaya Pengiriman baru (> 0): ");
+    // Data baru ditampung dulu, baru disimpan setelah semua input valid
+    Package updated = target->data;
+    updated.sender = readNonEmptyLine("Masukkan Nama Pengirim baru: ");
+    updated.recipient = readNonEmptyLine("Masukkan Nama Penerima baru: ");
+    updated.destination = readNonEmptyLine("Masukkan Tujuan Pengiriman baru: ");
+    updated.weight = readPositiveDouble("Masukkan Berat Paket baru (kg, > 0): ");
+    updated.cost = readPositiveDouble("Masukkan Biaya Pengiriman baru (> 0): ");
 
-    cout << "Data paket '" << target->data.id << "' berhasil diperbarui\n";
+    if (cin.eof()) {
+        return;
+    }
+    target->data = updated;
+
+    cout << "[Berhasil] Data paket '" << target->data.id << "' diperbarui.\n";
 }
 
-// Menghapus node paket HANYA jika statusnya "PENDING" teurs membebaskan memorinya
+// FR04: Menghapus paket HANYA jika statusnya "PENDING" (BR03), lalu membebaskan memorinya
 void deletePackage() {
     if (head == nullptr) {
-        cout << "Data paket kosong. Tidak ada paket yang bisa dihapus.\n";
+        cout << "[Info] Data paket kosong. Tidak ada paket yang bisa dihapus.\n";
         return;
     }
 
@@ -215,20 +231,20 @@ void deletePackage() {
     Node* curr = head;
     Node* prev = nullptr;
 
-    // Cari node target sambil pertahanin pointer prev untuk menyambung ulang rantai
+    // Cari node target sambil mempertahankan pointer prev untuk menyambung ulang rantai
     while (curr != nullptr && curr->data.id != targetId) {
         prev = curr;
         curr = curr->next;
     }
 
     if (curr == nullptr) {
-        cout << "Paket dengan ID '" << targetId << "' tidak ditemukan.\n";
+        cout << "[Gagal] Paket dengan ID '" << targetId << "' tidak ditemukan.\n";
         return;
     }
 
     // Tolak penghapusan jika status bukan "PENDING"
     if (curr->data.status != "PENDING") {
-        cout << "Nowey: Paket berstatus '" << curr->data.status << "' tidak dapat dihapus\n";
+        cout << "[Gagal] Paket berstatus '" << curr->data.status << "' tidak dapat dihapus.\n";
         return;
     }
 
@@ -240,34 +256,70 @@ void deletePackage() {
     }
 
     delete curr; 
-    cout << "Paket '" << targetId << "' berhasil dihapus\n";
+    cout << "[Berhasil] Paket '" << targetId << "' dihapus.\n";
+}
+
+// FR05: Mencari paket berdasarkan ID lalu menampilkan detailnya
+void searchPackage() {
+    if (head == nullptr) {
+        cout << "[Info] Data paket kosong. Tidak ada paket yang bisa dicari.\n";
+        return;
+    }
+
+    string targetId = readNonEmptyLine("Masukkan Package ID yang dicari: ");
+    Node* target = findById(targetId);
+
+    if (target == nullptr) {
+        cout << "[Gagal] Paket dengan ID '" << targetId << "' tidak ditemukan.\n";
+        return;
+    }
+
+    cout << "\n=== DETAIL PAKET ===\n";
+    cout << "ID          : " << target->data.id << "\n";
+    cout << "Pengirim    : " << target->data.sender << "\n";
+    cout << "Penerima    : " << target->data.recipient << "\n";
+    cout << "Tujuan      : " << target->data.destination << "\n";
+    cout << "Berat       : " << target->data.weight << " kg\n";
+    cout << "Biaya       : " << target->data.cost << "\n";
+    cout << "Status      : " << target->data.status << "\n";
 }
 
 // ==========================================
-// QUEUE FR06 - FR08
+// PROTOTYPE STACK (dipakai queue sebelum didefinisikan)
+// ==========================================
+bool isStackFull();
+bool isStackEmpty();
+bool pushId(const string& id);
+bool popId(string& id);
+void displayHistory();
+void undoLast();
+
+// ==========================================
+// QUEUE FR06 - FR08 (Arif)
 // ==========================================
 string queueArray[MAX]; // Set Array untuk queue
 
 int frontIndex = -1;
 int rearIndex = -1;
 
-// Cek apakah queue full
-bool isQueueFull(){
-    return frontIndex == -1;
-};
+// Cek apakah queue penuh
+bool isQueueFull() {
+    return (rearIndex + 1) % MAX == frontIndex;
+}
 
 // Cek apakah queue kosong
-bool isQueueEmpty(){
-    return (rearIndex + 1) % MAX == frontIndex;
-};
+bool isQueueEmpty() {
+    return frontIndex == -1;
+}
 
 // Memasukkan packageId ke queue, lalu mengembalikan nilai boolean
-bool enqueueId(const string& id){
-    if(isQueueFull()){
+// Kompleksitas enqueue: Time O(1) (hanya update index circular), Auxiliary Space O(1)
+bool enqueueId(const string& id) {
+    if (isQueueFull()) {
         return false;
     }
 
-    if(isQueueEmpty){
+    if (isQueueEmpty()) {
         frontIndex = 0;
         rearIndex = 0;
     } else {
@@ -276,17 +328,17 @@ bool enqueueId(const string& id){
 
     queueArray[rearIndex] = id;
     return true;
-};
+}
 
 // Mengeluarkan packageId dari queue, lalu mengembalikan nilai boolean
-bool dequeueId(string& id){
-    if(isQueueEmpty()){
+bool dequeueId(string& id) {
+    if (isQueueEmpty()) {
         return false;
     }
 
     id = queueArray[frontIndex];
 
-    if(frontIndex == rearIndex){
+    if (frontIndex == rearIndex) {
         frontIndex = -1;
         rearIndex = -1;
     } else {
@@ -294,75 +346,74 @@ bool dequeueId(string& id){
     }
 
     return true;
-};
+}
 
-// Memasukkan nilai ID ke queue
-void enqueuePackage(){
-    if(isQueueFull()){
+// FR06: Memasukkan paket berstatus PENDING ke queue (BR04)
+void enqueuePackage() {
+    if (isQueueFull()) {
         cout << "[Gagal] Antrean pengiriman barang sudah penuh (maksimal " << MAX << " paket)\n";
         return;
     }
 
-    string id;
-    cout << "Masukkan ID Package yang akan di antrikan: ";
-    cin >> id;
-    
+    string id = readNonEmptyLine("Masukkan ID Package yang akan diantrekan: ");
+
     Node* target = findById(id);
-    if(target == nullptr){
+    if (target == nullptr) {
         cout << "[Gagal] Paket dengan ID '" << id << "' tidak ditemukan\n";
         return;
     }
 
-    if(target->data.status != "PENDING"){
-        cout << "[Gagal] Paket tidak bisa dimasukkan ke antrian karena berstatus '" << target->data.status << "' (status harus PENDING)\n";
+    if (target->data.status != "PENDING") {
+        cout << "[Gagal] Paket tidak bisa dimasukkan ke antrean karena berstatus '" << target->data.status << "' (status harus PENDING)\n";
         return;
     }
 
-    if(enqueueId(id)){
+    if (enqueueId(id)) {
         target->data.status = "QUEUED";
-        cout << "[Berhasil] Paket '" << id << "' berhasil masuk ke antrian\n";
+        cout << "[Berhasil] Paket '" << id << "' berhasil masuk ke antrean\n";
+    }
+}
+
+// FR07: Memproses paket terdepan (FIFO), status jadi COMPLETED dan ID di-push ke stack (BR05)
+void processNext() {
+    if (isQueueEmpty()) {
+        cout << "[Info] Tidak ada paket dalam antrean untuk diproses\n";
         return;
     }
-};
 
-// Memproses paket (Fisrt-In-Fisrt-On)
-void processNext(){
-    if(isQueueEmpty()){
-        cout << "[Info] Tidak ada paket dalam antrian untuk diproses\n";
-    }
-
-    if(isStackFull()){
-        cout << "[Gagal] Riwayat pengirimsn penuh! Proses dibatalkan\n";
+    if (isStackFull()) {
+        cout << "[Gagal] Riwayat pengiriman penuh! Proses dibatalkan\n";
+        return;
     }
 
     string id;
-    if(dequeueId(id)){
+    if (dequeueId(id)) {
         Node* target = findById(id);
 
-        if(target != nullptr){
+        if (target != nullptr) {
             target->data.status = "COMPLETED";
         }
 
         pushId(id);
         cout << "[Berhasil] Paket '" << id << "' telah diproses dan selesai dikirim\n";
     }
-};
+}
 
-// Diplay urutan queue (Last In, First Out)
-void displayQueue(){
-    if(isQueueEmpty()){
-        cout << "[Info] Antrian pengiriman saat ini kosong\n";
+// FR08: Menampilkan isi queue dari depan ke belakang (FIFO)
+void displayQueue() {
+    if (isQueueEmpty()) {
+        cout << "[Info] Antrean pengiriman saat ini kosong\n";
         return;
     }
 
-    cout << "\n=== DAFTER ANTRIAN PENGIRIMAN ===\n";
+    cout << "\n=== DAFTAR ANTREAN PENGIRIMAN ===\n";
     int i = frontIndex;
     int urutan = 1;
 
-    while(true){
+    while (true) {
         Node* pkg = findById(queueArray[i]);
-        if(pkg != nullptr){
-            cout << urutan++ << ". [" << pkg->data.id << "] " << pkg->data.sender << "  -> " << pkg->data.recipient << " | Tujuan: " << pkg->data.destination << " | Berat: " << pkg->data.weight << " kg\n";
+        if (pkg != nullptr) {
+            cout << urutan++ << ". [" << pkg->data.id << "] " << pkg->data.sender << " -> " << pkg->data.recipient << " | Tujuan: " << pkg->data.destination << " | Berat: " << pkg->data.weight << " kg\n";
         }
 
         // Kalau sudah di elemen terakhir, keluar loop
@@ -370,10 +421,10 @@ void displayQueue(){
         i = (i + 1) % MAX;
     }
     cout << "=================================================\n";
-};
+}
 
 // ==========================================
-// STACK FR09 - FR10
+// STACK FR09 - FR10 (Haris)
 // ==========================================
 string st[MAX];   // isi stack: hanya ID paket
 int top = -1;     // -1 berarti stack kosong
@@ -381,7 +432,7 @@ int top = -1;     // -1 berarti stack kosong
 bool isStackFull()  { return top == MAX - 1; }
 bool isStackEmpty() { return top == -1; }
 
-// push  ->  O(1) time, O(1) auxiliary space
+// Kompleksitas push: Time O(1), Auxiliary Space O(1)
 bool pushId(const string& id) {
     if (isStackFull()) return false;   // BR10
     top++;
@@ -429,14 +480,207 @@ void undoLast() {
 }
 
 // ==========================================
-// REPORTING FR11 - FR14
+// SORTING & REKURSI FR11 - FR14 (Cikal)
 // ==========================================
-void bubbleSortByWeight();
-void selectionSortByCost();
-double totalWeightRec(Node* n);
-double totalCostRec(Node* n);
+// FR11: Bubble Sort berdasarkan berat (ascending); yang ditukar isi data, pointer next tetap (BR08)
+// Kompleksitas Bubble Sort: Time O(n^2) (dua loop bersarang, n(n-1)/2 perbandingan), Auxiliary Space O(1)
+void bubbleSortByWeight() {
+    if (head == nullptr || head->next == nullptr) {
+        return; //Node gak ada / Node cuma 1 (gak perlu sort)
+    }
 
+    int n = 0;
+    Node* cur = head;
+    while (cur != nullptr) {
+        n++;
+        cur = cur->next;
+    } //loop dari linked list buat dapetin jumlah node (n)
 
-int main(){
+    for (int i = 0; i < n-1; i++) { //Bubble sort
+        cur = head;
+        for (int j = 0; j < n-i-1; j++) {
+            if (cur->data.weight > cur->next->data.weight) {
+                Package temp = cur->data;
+                cur->data = cur->next->data;
+                cur->next->data = temp;
+            }
+            cur = cur->next;
+        }
+    }
+}
 
+// FR12: Selection Sort berdasarkan biaya pengiriman (ascending)
+void selectionSortByCost() {
+    if (head == nullptr || head->next == nullptr) {
+        return; //Node gak ada / Node cuma 1 (gak perlu sort)
+    }
+
+    for (Node* i = head; i->next != nullptr; i = i->next) { //Selection sort
+        Node* minNode = i;
+        for (Node* j = i->next; j != nullptr; j = j->next) {
+            if (j->data.cost < minNode->data.cost) {
+                minNode = j;
+            }
+        }
+        if (minNode != i) {
+            Package temp = i->data;
+            i->data = minNode->data;
+            minNode->data = temp;
+        }
+    }
+}
+
+// FR13: Total berat paket terkirim (COMPLETED) secara rekursif
+// Kompleksitas: Time O(n) (satu panggilan per node), Auxiliary Space O(n) (n+1 frame di call stack)
+double totalWeightRec(Node* n) {
+    if (n == nullptr) {
+        return 0; //List habis / kosong (BR12)
+    }
+
+    double current = 0;
+    if (n->data.status == "COMPLETED") {
+        current = n->data.weight;
+    }
+
+    return current + totalWeightRec(n->next);
+}
+
+// FR14: Total biaya paket terkirim (COMPLETED) secara rekursif
+double totalCostRec(Node* n) {
+    if (n == nullptr) {
+        return 0; //List habis / kosong (BR12)
+    }
+
+    double current = 0;
+    if (n->data.status == "COMPLETED") {
+        current = n->data.cost;
+    }
+
+    return current + totalCostRec(n->next);
+}
+
+// ==========================================
+// MENU UTAMA (Cikal)
+// ==========================================
+
+// Membaca pilihan menu 0-14; mengembalikan -1 jika input tidak valid (BR11), -2 jika input habis
+int readMenuChoice() {
+    string line;
+    cout << "Pilih menu: ";
+    if (!getline(cin, line)) {
+        return -2;
+    }
+
+    int start = 0;
+    int end = (int)line.size() - 1;
+    while (start <= end && (line[start] == ' ' || line[start] == '\t')) start++;
+    while (end >= start && (line[end] == ' ' || line[end] == '\t' || line[end] == '\r')) end--;
+
+    if (start > end || end - start + 1 > 2) {
+        return -1;
+    }
+
+    int value = 0;
+    for (int i = start; i <= end; i++) {
+        if (line[i] < '0' || line[i] > '9') {
+            return -1;
+        }
+        value = value * 10 + (line[i] - '0');
+    }
+
+    if (value > 14) {
+        return -1;
+    }
+    return value;
+}
+
+void showMenu() {
+    cout << "\n========================================\n";
+    cout << "   PACKAGE DELIVERY MANAGEMENT SYSTEM\n";
+    cout << "========================================\n";
+    cout << " 1. Tambah paket baru\n";
+    cout << " 2. Tampilkan seluruh paket\n";
+    cout << " 3. Ubah paket (PENDING)\n";
+    cout << " 4. Hapus paket (PENDING)\n";
+    cout << " 5. Cari paket berdasarkan ID\n";
+    cout << " 6. Masukkan paket ke antrean\n";
+    cout << " 7. Proses paket berikutnya\n";
+    cout << " 8. Tampilkan antrean paket\n";
+    cout << " 9. Tampilkan riwayat pengiriman\n";
+    cout << "10. Batalkan pengiriman terakhir (undo)\n";
+    cout << "11. Urutkan paket berdasarkan berat\n";
+    cout << "12. Urutkan paket berdasarkan biaya pengiriman\n";
+    cout << "13. Hitung total berat paket terkirim\n";
+    cout << "14. Hitung total biaya paket terkirim\n";
+    cout << " 0. Keluar\n";
+    cout << "========================================\n";
+}
+
+void freeAllNodes() {
+    while (head != nullptr) {
+        Node* temp = head;
+        head = head->next;
+        delete temp;
+    }
+}
+
+int main() {
+    cout.precision(2);
+    cout << fixed;
+
+    while (true) {
+        showMenu();
+        int choice = readMenuChoice();
+
+        if (choice == -2) {
+            cout << "\nInput berakhir. Program selesai.\n";
+            break;
+        }
+
+        switch (choice) {
+            case 1:  addPackage(); break;
+            case 2:  displayAll(); break;
+            case 3:  editPackage(); break;
+            case 4:  deletePackage(); break;
+            case 5:  searchPackage(); break;
+            case 6:  enqueuePackage(); break;
+            case 7:  processNext(); break;
+            case 8:  displayQueue(); break;
+            case 9:  displayHistory(); break;
+            case 10: undoLast(); break;
+            case 11:
+                if (head == nullptr) {
+                    cout << "[Info] Data paket kosong. Tidak ada yang diurutkan.\n";
+                } else {
+                    bubbleSortByWeight();
+                    cout << "[Berhasil] Paket diurutkan berdasarkan berat (ascending).\n";
+                    displayAll();
+                }
+                break;
+            case 12:
+                if (head == nullptr) {
+                    cout << "[Info] Data paket kosong. Tidak ada yang diurutkan.\n";
+                } else {
+                    selectionSortByCost();
+                    cout << "[Berhasil] Paket diurutkan berdasarkan biaya pengiriman (ascending).\n";
+                    displayAll();
+                }
+                break;
+            case 13:
+                cout << "Total berat paket terkirim: " << totalWeightRec(head) << " kg\n";
+                break;
+            case 14:
+                cout << "Total biaya paket terkirim: " << totalCostRec(head) << "\n";
+                break;
+            case 0:
+                cout << "Terima kasih. Program selesai.\n";
+                freeAllNodes();
+                return 0;
+            default:
+                cout << "[Gagal] Pilihan tidak valid. Masukkan angka 0-14.\n";
+        }
+    }
+
+    freeAllNodes();
+    return 0;
 }
