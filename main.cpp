@@ -2,7 +2,6 @@
 // Bagian Cikal Ghifari Pamungkas (5027261017):
 // FR11 Bubble Sort (berat), FR12 Selection Sort (biaya),
 // FR13 - FR14 rekursi total berat & biaya terkirim, dan menu utama
-// Catatan: file ini hanya berisi bagian Cikal. Program lengkap ada di package_delivery_system.cpp
 
 #include <iostream>
 #include <string>
@@ -53,8 +52,7 @@ void undoLast();
 // ==========================================
 // SORTING & REKURSI FR11 - FR14 (Cikal)
 // ==========================================
-// FR11: Bubble Sort berdasarkan berat (ascending); yang ditukar isi data, pointer next tetap (BR08)
-// Kompleksitas Bubble Sort: Time O(n^2) (dua loop bersarang, n(n-1)/2 perbandingan), Auxiliary Space O(1)
+
 void bubbleSortByWeight() {
     if (head == nullptr || head->next == nullptr) {
         return; //Node gak ada / Node cuma 1 (gak perlu sort)
