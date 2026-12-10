@@ -97,7 +97,6 @@ void selectionSortByCost() {
 }
 
 // FR13: Total berat paket terkirim (COMPLETED) secara rekursif
-// Kompleksitas: Time O(n) (satu panggilan per node), Auxiliary Space O(n) (n+1 frame di call stack)
 double totalWeightRec(Node* n) {
     if (n == nullptr) {
         return 0; //List habis / kosong (BR12)
