@@ -1,7 +1,4 @@
-// Final Project ATP 2026 - Package Delivery Management System
-// Bagian Cikal Ghifari Pamungkas (5027261017):
-// FR11 Bubble Sort (berat), FR12 Selection Sort (biaya),
-// FR13 - FR14 rekursi total berat & biaya terkirim, dan menu utama
+
 
 #include <iostream>
 #include <string>
