@@ -672,10 +672,6 @@ void freeAllNodes() {
     }
 }
 
-void deleteCompletedPackage(){
-
-}
-
 int main() {
     cout.precision(2);
     cout << fixed;
@@ -724,9 +720,6 @@ int main() {
             case 14:
                 cout << "Total biaya paket terkirim: " << totalCostRec(head) << "\n";
                 break;
-            case 15:
-                cout << "Berhasil menghapus status completed packet";
-                deleteCompletedPackage();
             case 0:
                 cout << "Terima kasih. Program selesai.\n";
                 freeAllNodes();
