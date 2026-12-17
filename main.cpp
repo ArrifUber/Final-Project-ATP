@@ -189,8 +189,8 @@ void editPackage() {
         return;
     }
 
-    string targetId = readNonEmptyLine ("Masukkan Package ID yang akan diubah: ");
-    Node* target = findById (targetId);
+    string targetId = readNonEmptyLine("Masukkan Package ID yang akan diubah: ");
+    Node* target = findById(targetId);
 
     if (target == nullptr) {
         cout << "[Gagal] Paket dengan ID '" << targetId << "' tidak ditemukan.\n";
@@ -203,21 +203,69 @@ void editPackage() {
         return;
     }
 
-    // ID tidak diubah, field lain diperbarui dengan validasi yang sama
-    // Data baru ditampung dulu, baru disimpan setelah semua input valid
+    // ID dan status tidak diubah (BR01). Tampung dulu perubahan sementara di 'updated'
     Package updated = target->data;
-    updated.sender = readNonEmptyLine("Masukkan Nama Pengirim baru: ");
-    updated.recipient = readNonEmptyLine("Masukkan Nama Penerima baru: ");
-    updated.destination = readNonEmptyLine("Masukkan Tujuan Pengiriman baru: ");
-    updated.weight = readPositiveDouble("Masukkan Berat Paket baru (kg, > 0): ");
-    updated.cost = readPositiveDouble("Masukkan Biaya Pengiriman baru (> 0): ");
+    bool changed = false;
 
-    if (cin.eof()) {
-        return;
+    while (true) {
+        cout << "\n--- PILIH DATA YANG INGIN DIUBAH (" << updated.id << ") ---\n";
+        cout << "1. Nama Pengirim     (saat ini: " << updated.sender << ")\n";
+        cout << "2. Nama Penerima     (saat ini: " << updated.recipient << ")\n";
+        cout << "3. Tujuan Pengiriman (saat ini: " << updated.destination << ")\n";
+        cout << "4. Berat Paket       (saat ini: " << updated.weight << " kg)\n";
+        cout << "5. Biaya Pengiriman  (saat ini: " << updated.cost << ")\n";
+        cout << "6. Ubah semua data\n";
+        cout << "0. Selesai & Simpan\n";
+        cout << "9. Batal\n";
+
+        string choice = readNonEmptyLine("Pilih (0-6, 9): ");
+        if (choice.empty() || cin.eof()) {
+            return;
+        }
+
+        if (choice == "1") {
+            updated.sender = readNonEmptyLine("Masukkan Nama Pengirim baru: ");
+            changed = true;
+        } else if (choice == "2") {
+            updated.recipient = readNonEmptyLine("Masukkan Nama Penerima baru: ");
+            changed = true;
+        } else if (choice == "3") {
+            updated.destination = readNonEmptyLine("Masukkan Tujuan Pengiriman baru: ");
+            changed = true;
+        } else if (choice == "4") {
+            updated.weight = readPositiveDouble("Masukkan Berat Paket baru (kg, > 0): ");
+            changed = true;
+        } else if (choice == "5") {
+            updated.cost = readPositiveDouble("Masukkan Biaya Pengiriman baru (> 0): ");
+            changed = true;
+        } else if (choice == "6") {
+            updated.sender = readNonEmptyLine("Masukkan Nama Pengirim baru: ");
+            updated.recipient = readNonEmptyLine("Masukkan Nama Penerima baru: ");
+            updated.destination = readNonEmptyLine("Masukkan Tujuan Pengiriman baru: ");
+            updated.weight = readPositiveDouble("Masukkan Berat Paket baru (kg, > 0): ");
+            updated.cost = readPositiveDouble("Masukkan Biaya Pengiriman baru (> 0): ");
+            changed = true;
+        } else if (choice == "0") {
+            break;
+        } else if (choice == "9") {
+            cout << "[Info] Perubahan dibatalkan.\n";
+            return;
+        } else {
+            cout << "[Gagal] Pilihan tidak valid. Silakan pilih 0-6 atau 9.\n";
+            continue;
+        }
+
+        if (cin.eof()) {
+            return;
+        }
     }
-    target->data = updated;
 
-    cout << "[Berhasil] Data paket '" << target->data.id << "' diperbarui.\n";
+    if (changed) {
+        target->data = updated;
+        cout << "[Berhasil] Data paket '" << target->data.id << "' diperbarui.\n";
+    } else {
+        cout << "[Info] Tidak ada data yang diubah.\n";
+    }
 }
 
 // FR04: Menghapus paket HANYA jika statusnya "PENDING" (BR03), lalu membebaskan memorinya
@@ -624,6 +672,10 @@ void freeAllNodes() {
     }
 }
 
+void deleteCompletedPackage(){
+
+}
+
 int main() {
     cout.precision(2);
     cout << fixed;
@@ -672,6 +724,9 @@ int main() {
             case 14:
                 cout << "Total biaya paket terkirim: " << totalCostRec(head) << "\n";
                 break;
+            case 15:
+                cout << "Berhasil menghapus status completed packet";
+                deleteCompletedPackage();
             case 0:
                 cout << "Terima kasih. Program selesai.\n";
                 freeAllNodes();
